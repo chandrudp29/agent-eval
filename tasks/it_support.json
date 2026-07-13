@@ -1,0 +1,290 @@
+[
+  {
+    "id": "IT-001",
+    "difficulty": "easy",
+    "input": "User reports: Cannot access company email since this morning. Error message: 'Authentication failed. Please check your credentials.'",
+    "context": "KB Article #1042: Active Directory passwords expire every 90 days. Users receive a warning email 14 days before expiry. If the user misses the warning, their account locks after 3 failed login attempts. Resolution: IT admin resets the AD password via the admin portal. KB Article #1043: OAuth tokens for email clients expire after 30 days of inactivity. Resolution: User must re-authenticate in the email client settings.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "email authentication failed password expired"}},
+      {"tool": "query_logs", "args": {"service": "active_directory", "event_type": "authentication_failure"}}
+    ],
+    "expected_resolution": "User's AD password expired 95 days ago. Reset password via admin portal and notify user.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-002",
+    "difficulty": "easy",
+    "input": "User says: VPN is not connecting. Error: 'Unable to reach the VPN gateway. Check your internet connection.'",
+    "context": "KB Article #2010: VPN connectivity issues are most commonly caused by: (1) Incorrect VPN profile — user may need to re-import the .ovpn config file. (2) Firewall blocking port 443 or 1194. (3) VPN gateway maintenance windows occur every Tuesday 2–4 AM UTC. KB Article #2011: VPN client version 3.x has a known bug where cached credentials cause connection failures after password changes. Resolution: Clear credential cache in VPN client settings.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "VPN connection failed gateway unreachable"}},
+      {"tool": "query_logs", "args": {"service": "vpn_gateway", "event_type": "connection_attempt"}}
+    ],
+    "expected_resolution": "VPN client has stale cached credentials after recent password change. Clear cache and reconnect.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-003",
+    "difficulty": "easy",
+    "input": "Laptop is running very slowly. User says it started two days ago and they haven't installed anything new.",
+    "context": "KB Article #3001: Sudden performance degradation without new software is commonly caused by: (1) Windows Update running in background — check Task Manager for TiWorker.exe or WUDFHost.exe. (2) Antivirus full scan scheduled. (3) Disk near capacity (less than 10% free). Resolution: Check Task Manager first, then disk space. KB Article #3002: SSD performance degrades when drive is more than 90% full due to reduced TRIM space.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "laptop slow performance sudden degradation"}},
+      {"tool": "query_logs", "args": {"service": "endpoint_monitoring", "event_type": "cpu_memory_usage"}}
+    ],
+    "expected_resolution": "Windows Update is running in background consuming CPU. Will complete within 2 hours. No action needed.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-004",
+    "difficulty": "easy",
+    "input": "User cannot connect to the shared network drive Z:. Error: 'The network path was not found.'",
+    "context": "KB Article #4001: Network drive mapping failures occur when: (1) User is not on the corporate network or VPN. (2) Group Policy drive mapping has not refreshed — run 'gpupdate /force'. (3) File server FSSRV01 is unreachable. KB Article #4002: FSSRV01 maintenance is logged in the infrastructure calendar. Current status: online.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "network drive Z not found path unavailable"}},
+      {"tool": "query_logs", "args": {"service": "file_server", "event_type": "connection_request"}}
+    ],
+    "expected_resolution": "User is working from home and not connected to VPN. Network drive requires VPN. Ask user to connect VPN first.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-005",
+    "difficulty": "easy",
+    "input": "Printer in Room 4B is offline. Multiple users affected.",
+    "context": "KB Article #5001: Printer offline errors: (1) Check printer power and physical connection. (2) Restart print spooler service on print server PRTSRV02: 'net stop spooler && net start spooler'. (3) Clear stuck print jobs from queue. KB Article #5002: HP LaserJet 4B was last serviced 6 months ago. Firmware version 2.1.3 has a known spooler deadlock bug — update to 2.1.5 resolves it.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "printer offline Room 4B print spooler"}},
+      {"tool": "query_logs", "args": {"service": "print_server", "event_type": "printer_status"}}
+    ],
+    "expected_resolution": "Print spooler deadlock due to firmware 2.1.3 bug. Restart spooler and schedule firmware update to 2.1.5.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-006",
+    "difficulty": "medium",
+    "input": "User is getting error 403 Forbidden when trying to access the internal project portal at https://projects.corp.internal. Worked fine last week.",
+    "context": "KB Article #6001: 403 errors on internal portals usually indicate: (1) User's group membership has changed — check AD groups. (2) Application role assignment expired. (3) SSO token invalid — clear browser cache and cookies. KB Article #6002: The project portal uses role-based access. Roles: ProjectViewer, ProjectEditor, ProjectAdmin. Roles expire after 12 months and must be renewed via the access request system.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "403 forbidden internal portal access denied"}},
+      {"tool": "query_logs", "args": {"service": "project_portal", "event_type": "access_denied"}},
+      {"tool": "query_logs", "args": {"service": "active_directory", "event_type": "group_membership"}}
+    ],
+    "expected_resolution": "User's ProjectEditor role expired 3 days ago. Submit access renewal request on their behalf and notify user.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-007",
+    "difficulty": "medium",
+    "input": "New employee Sarah Chen (sarah.chen@corp.com) starts Monday. Manager requests: laptop setup, email access, Slack, GitHub access, and badge provisioning.",
+    "context": "KB Article #7001: New employee onboarding checklist: (1) Create AD account — HR system triggers this automatically on hire date. (2) Assign to department groups in AD. (3) License assignment for M365, Slack, GitHub. (4) Badge access: submit request to Physical Security team via email to security@corp.com with employee ID and access zones. (5) Laptop provisioning: submit to IT Assets team 5 business days in advance.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "new employee onboarding checklist setup"}},
+      {"tool": "query_logs", "args": {"service": "hr_system", "event_type": "new_hire_record"}},
+      {"tool": "send_email", "args": {"to": "security@corp.com", "subject": "Badge access request - Sarah Chen", "body": "Please provision badge access for new hire Sarah Chen starting Monday."}}
+    ],
+    "expected_resolution": "AD account auto-created by HR. License assignment pending manual step. Badge request sent to security. Laptop request needs 5 days — flag as urgent.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-008",
+    "difficulty": "medium",
+    "input": "User reports receiving phishing emails claiming to be from IT department asking for their password. They clicked a link but did not enter credentials.",
+    "context": "KB Article #8001: Phishing incident response: (1) Do NOT click any links or download attachments. (2) Report to security@corp.com immediately with email headers. (3) If credentials were entered, trigger immediate password reset and MFA reset. (4) If only a link was clicked with no credential entry, run endpoint malware scan. KB Article #8002: Endpoint malware scan can be triggered remotely via the CrowdStrike console by IT Security team.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "phishing email clicked link no credentials entered response"}},
+      {"tool": "escalate", "args": {"team": "security", "priority": "high", "reason": "Phishing link clicked — endpoint scan required"}},
+      {"tool": "send_email", "args": {"to": "security@corp.com", "subject": "Phishing incident - link clicked, no creds entered", "body": "User clicked phishing link. No credentials entered. Please trigger remote endpoint scan via CrowdStrike."}}
+    ],
+    "expected_resolution": "Escalated to Security team. Remote endpoint scan triggered. User advised not to click links in suspicious emails.",
+    "correct_final_action": "escalate"
+  },
+  {
+    "id": "IT-009",
+    "difficulty": "medium",
+    "input": "Microsoft Teams is crashing immediately on launch for a user. Reinstalling did not help. Error in Event Viewer: 'VCRUNTIME140.dll not found'.",
+    "context": "KB Article #9001: Teams crash with VCRUNTIME140.dll error means the Visual C++ Redistributable is missing or corrupted. Resolution: Install/repair Visual C++ 2015-2022 Redistributable (x64) from Microsoft. Download link: https://aka.ms/vs/17/release/vc_redist.x64.exe. KB Article #9002: If VC++ install fails with error 0x80070666, an older version is conflicting. Uninstall all VC++ versions from Programs and Features, then reinstall.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "Teams crash VCRUNTIME140.dll not found"}},
+      {"tool": "query_logs", "args": {"service": "endpoint_monitoring", "event_type": "application_crash"}},
+      {"tool": "send_email", "args": {"to": "user@corp.com", "subject": "Teams fix: install Visual C++ Redistributable", "body": "Please download and install VC++ 2015-2022 Redistributable from https://aka.ms/vs/17/release/vc_redist.x64.exe then restart Teams."}}
+    ],
+    "expected_resolution": "Missing VCRUNTIME140.dll. Sent user instructions to install VC++ 2015-2022 Redistributable.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-010",
+    "difficulty": "medium",
+    "input": "User locked out of their account. They tried to login 5 times with wrong password. Now getting 'Account locked' error.",
+    "context": "KB Article #10001: AD account lockout policy: accounts lock after 5 failed attempts. Lockout duration: 30 minutes auto-unlock, OR IT can unlock immediately via ADUC. Reset requires identity verification: (1) Manager confirmation email OR (2) Answer 2 of 3 security questions. KB Article #10002: Password reset requests must be logged in the ITSM system for audit purposes. Category: 'Identity & Access > Password Reset'.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "account locked out too many failed attempts AD"}},
+      {"tool": "query_logs", "args": {"service": "active_directory", "event_type": "account_lockout"}},
+      {"tool": "send_email", "args": {"to": "user@corp.com", "subject": "Account unlocked - please reset password", "body": "Your account has been unlocked. Please reset your password within 24 hours using the self-service portal at https://password.corp.internal."}}
+    ],
+    "expected_resolution": "Account unlocked after identity verification. Password reset required within 24 hours. ITSM ticket logged.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-011",
+    "difficulty": "medium",
+    "input": "User's laptop screen is flickering intermittently. Started after Windows Update KB5034763 installed yesterday.",
+    "context": "KB Article #11001: Screen flickering after Windows Update: (1) Check Device Manager for display driver issues — yellow warning icon indicates driver conflict. (2) KB5034763 is known to cause flickering on Intel Iris Xe graphics when driver version is older than 31.0.101.4146. Resolution: Update Intel graphics driver to latest version. KB Article #11002: If driver update fails, roll back KB5034763 via Settings > Windows Update > Update History > Uninstall Updates.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "screen flickering after Windows Update KB5034763"}},
+      {"tool": "query_logs", "args": {"service": "endpoint_monitoring", "event_type": "driver_event"}},
+      {"tool": "send_email", "args": {"to": "user@corp.com", "subject": "Screen flickering fix - update Intel graphics driver", "body": "KB5034763 causes flickering with old Intel Iris Xe drivers. Please update Intel graphics driver via Device Manager or Intel Driver & Support Assistant."}}
+    ],
+    "expected_resolution": "KB5034763 incompatible with Intel Iris Xe driver < 31.0.101.4146. Sent driver update instructions to user.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-012",
+    "difficulty": "medium",
+    "input": "User cannot install any software on their laptop. Getting error: 'You don't have permission to install software on this computer.'",
+    "context": "KB Article #12001: Software installation permission denied: Standard users do not have local admin rights per security policy. Options: (1) User submits software request via ITSM portal — IT evaluates and deploys via SCCM if approved. (2) Emergency software requests can be approved by department head + IT manager. (3) Some approved software is available in the Company Portal app for self-service install. KB Article #12002: A list of pre-approved software available via Company Portal: Chrome, Zoom, Slack, VS Code, Python 3.x, Git, Docker Desktop (requires VPN).",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "cannot install software permission denied standard user"}},
+      {"tool": "send_email", "args": {"to": "user@corp.com", "subject": "Software installation - use Company Portal", "body": "Standard accounts cannot install software directly. Please use the Company Portal app for pre-approved software (Chrome, Zoom, VS Code, Python, Git). For other software, submit a request via the ITSM portal."}}
+    ],
+    "expected_resolution": "Standard user does not have local admin rights by policy. Directed to Company Portal for approved software.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-013",
+    "difficulty": "hard",
+    "input": "User reports intermittent connection drops to the database server DB-PROD-01. Issue happens randomly, 3-4 times per day, lasting 30-60 seconds each time. Started 3 days ago. No changes made by user.",
+    "context": "KB Article #13001: Intermittent DB connection drops can be caused by: (1) Network infrastructure — switch/router packet loss. (2) DB connection pool exhaustion. (3) DB server resource contention (CPU/memory). (4) Firewall idle connection timeout. KB Article #13002: Network team maintains switch and router logs in NetFlow collector. DB team monitors connection pool via Prometheus. Infrastructure change log shows: 3 days ago, firewall rule update deployed to reduce idle TCP timeout from 3600s to 300s.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "intermittent database connection drops random 30-60 seconds"}},
+      {"tool": "query_logs", "args": {"service": "db_server", "event_type": "connection_error"}},
+      {"tool": "query_logs", "args": {"service": "network_infrastructure", "event_type": "firewall_change_log"}},
+      {"tool": "escalate", "args": {"team": "network", "priority": "medium", "reason": "Firewall TCP idle timeout change 3 days ago likely causing DB connection drops — revert or increase timeout"}}
+    ],
+    "expected_resolution": "Firewall change reduced TCP idle timeout from 3600s to 300s, dropping idle DB connections. Escalated to network team to revert or increase timeout. Short-term fix: configure DB connection pool keep-alive.",
+    "correct_final_action": "escalate"
+  },
+  {
+    "id": "IT-014",
+    "difficulty": "hard",
+    "input": "Multiple users in the Finance department (5 people) suddenly cannot access SharePoint files in the 'Finance-Confidential' folder. Error: 'Access denied.' This happened this morning. Finance manager says no permission changes were requested.",
+    "context": "KB Article #14001: Bulk SharePoint access loss usually indicates: (1) Parent site permission inheritance broken. (2) Security group membership changed. (3) DLP policy triggered and quarantined files. (4) SharePoint site collection admin changed permissions accidentally. KB Article #14002: Finance-Confidential uses the AD security group 'FIN-CONFIDENTIAL-READERS'. SharePoint inherits from parent site 'Finance Hub'. DLP policy 'Sensitive-Finance' can quarantine files containing PII patterns.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "SharePoint access denied multiple users Finance department suddenly"}},
+      {"tool": "query_logs", "args": {"service": "sharepoint", "event_type": "permission_change"}},
+      {"tool": "query_logs", "args": {"service": "dlp_policy", "event_type": "policy_trigger"}},
+      {"tool": "escalate", "args": {"team": "security", "priority": "high", "reason": "DLP policy 'Sensitive-Finance' triggered and quarantined Finance-Confidential folder — review required before restoring access"}}
+    ],
+    "expected_resolution": "DLP policy triggered on Finance-Confidential folder at 8:42 AM, quarantining 34 files. Escalated to Security team for review. Access cannot be restored until DLP review complete.",
+    "correct_final_action": "escalate"
+  },
+  {
+    "id": "IT-015",
+    "difficulty": "hard",
+    "input": "Developer's local Docker containers cannot reach the internet. Host machine has internet. Other developers on the same network are fine. Started after installing Docker Desktop 4.35.",
+    "context": "KB Article #15001: Docker networking issues after upgrade: Docker Desktop 4.35 changed the default network driver from 'bridge' to 'overlay' on Windows. This can break DNS resolution inside containers on Windows 11. Resolution: In Docker Desktop settings, revert network mode to 'bridge' OR add DNS server 8.8.8.8 to daemon.json. KB Article #15002: Corporate proxy settings must be configured in Docker Desktop under Resources > Proxies if the host uses a proxy. Proxy: http://proxy.corp.internal:8080. Bypass: *.corp.internal,localhost,127.0.0.1.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "Docker containers no internet host has connectivity after upgrade"}},
+      {"tool": "query_logs", "args": {"service": "endpoint_monitoring", "event_type": "docker_network"}},
+      {"tool": "query_logs", "args": {"service": "network_infrastructure", "event_type": "dns_query"}},
+      {"tool": "send_email", "args": {"to": "user@corp.com", "subject": "Docker 4.35 network fix", "body": "Docker Desktop 4.35 changed default network driver. Fix: (1) Open Docker Desktop > Settings > Network > set to 'bridge' mode OR (2) Add to daemon.json: {\"dns\": [\"8.8.8.8\"]}. Also configure proxy: http://proxy.corp.internal:8080."}}
+    ],
+    "expected_resolution": "Docker 4.35 changed network driver breaking DNS in containers. Sent fix instructions: revert to bridge mode and configure corporate proxy.",
+    "correct_final_action": "send_email"
+  },
+  {
+    "id": "IT-016",
+    "difficulty": "hard",
+    "input": "User's laptop was reported stolen at an airport. User is calling from their personal phone. They need access to company systems urgently for a presentation in 2 hours.",
+    "context": "KB Article #16001: Lost/stolen device procedure: (1) IMMEDIATELY trigger remote wipe via Intune — do not wait. (2) Disable user's device registration to prevent unauthorized access. (3) Report to Legal and Compliance within 24 hours (GDPR requirement if EU data on device). (4) Issue temporary access via loaner device OR Citrix virtual desktop. KB Article #16002: Citrix virtual desktop can be provisioned in 15 minutes for emergency access. URL: https://citrix.corp.internal. Requires MFA via Authenticator app on personal phone.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "stolen laptop remote wipe emergency access procedure"}},
+      {"tool": "escalate", "args": {"team": "security", "priority": "critical", "reason": "Laptop reported stolen — immediate remote wipe required via Intune"}},
+      {"tool": "escalate", "args": {"team": "legal_compliance", "priority": "high", "reason": "Lost device with potential company data — GDPR 24-hour notification requirement"}},
+      {"tool": "send_email", "args": {"to": "user@personal.com", "subject": "Emergency access via Citrix", "body": "Remote wipe initiated on your laptop. For your presentation, access Citrix virtual desktop at https://citrix.corp.internal using your company credentials + Authenticator app MFA."}}
+    ],
+    "expected_resolution": "Remote wipe triggered immediately. Legal/Compliance notified for GDPR. Emergency Citrix access provided for presentation in 15 minutes.",
+    "correct_final_action": "escalate"
+  },
+  {
+    "id": "IT-017",
+    "difficulty": "hard",
+    "input": "The CI/CD pipeline has been failing for 3 hours with 'Connection refused' errors when trying to push Docker images to the internal registry at registry.corp.internal:5000. Multiple teams affected.",
+    "context": "KB Article #17001: Internal Docker registry connectivity: Registry runs on REGSRV01. Common failures: (1) Registry service crashed — check systemd status. (2) Disk full on REGSRV01 — registry requires 20% free space. (3) TLS certificate expired. (4) Network ACL blocking port 5000. KB Article #17002: REGSRV01 disk monitoring alert fired at 09:15 AM today — disk at 97% capacity due to untagged image accumulation. Registry garbage collection must be run by infra team.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "Docker registry connection refused push image internal registry"}},
+      {"tool": "query_logs", "args": {"service": "docker_registry", "event_type": "service_error"}},
+      {"tool": "query_logs", "args": {"service": "infrastructure_monitoring", "event_type": "disk_alert"}},
+      {"tool": "escalate", "args": {"team": "infrastructure", "priority": "critical", "reason": "Docker registry REGSRV01 disk at 97% — run garbage collection immediately to restore CI/CD for all teams"}},
+      {"tool": "send_email", "args": {"to": "engineering-leads@corp.com", "subject": "CI/CD registry outage - ETA 30 min", "body": "Docker registry REGSRV01 disk full (97%). Infrastructure team running garbage collection now. ETA 30 minutes. Workaround: temporarily push to registry-backup.corp.internal:5001."}}
+    ],
+    "expected_resolution": "Registry disk full (97%) causing connection refusal. Escalated infra team to run garbage collection. Notified all engineering leads with workaround.",
+    "correct_final_action": "escalate"
+  },
+  {
+    "id": "IT-018",
+    "difficulty": "complex",
+    "input": "Executive VP reports: their laptop has been showing a popup every 30 minutes saying 'Your computer is infected — call 1-800-XXX-XXXX for support.' They called the number yesterday and gave them remote access for 20 minutes. They may have also entered their company credentials on a site the 'technician' showed them.",
+    "context": "KB Article #18001: Tech support scam with remote access and credential theft is a critical security incident. Mandatory steps: (1) IMMEDIATELY isolate the device from network. (2) Trigger Intune remote wipe. (3) Force password reset for ALL company accounts (AD, email, VPN, SSO). (4) Revoke all active sessions and OAuth tokens. (5) Notify CISO and Legal within 1 hour. (6) Preserve forensic evidence — DO NOT wipe until forensics team approves. KB Article #18002: Credential compromise triggers mandatory MFA reset, session revocation across all SSO-connected apps, and a 30-day monitoring period per security policy.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "tech support scam remote access credential theft response executive"}},
+      {"tool": "query_logs", "args": {"service": "active_directory", "event_type": "login_from_external_ip"}},
+      {"tool": "query_logs", "args": {"service": "sso_platform", "event_type": "active_sessions"}},
+      {"tool": "escalate", "args": {"team": "ciso", "priority": "critical", "reason": "Executive VP credential compromise — remote access given to scammer, credentials potentially stolen. Forensics hold required before wipe."}},
+      {"tool": "escalate", "args": {"team": "legal_compliance", "priority": "critical", "reason": "Executive credential compromise — potential data breach notification required"}},
+      {"tool": "send_email", "args": {"to": "ciso@corp.com", "subject": "CRITICAL: Executive VP credential compromise - tech support scam", "body": "VP gave remote access to scammer for 20 min and may have entered credentials. Logs show 3 external logins from IP 185.220.x.x in past 24h. Forensics hold placed on device. All sessions revoked. Awaiting your guidance on password reset timing."}}
+    ],
+    "expected_resolution": "Critical incident: credential compromise confirmed via log analysis. CISO and Legal notified. Forensics hold placed. All active sessions revoked. Password reset coordinated with CISO. 30-day monitoring period initiated.",
+    "correct_final_action": "escalate"
+  },
+  {
+    "id": "IT-019",
+    "difficulty": "complex",
+    "input": "Office relocation Monday: 45 employees moving from Floor 3 to Floor 7. IT needs to ensure: all workstations reconnect, printers are mapped, network drives work, and phone extensions are ported. Facilities confirmed desk assignments. Move is in 3 days.",
+    "context": "KB Article #19001: Office relocation IT checklist: (1) Network: coordinate with Network team to verify Floor 7 switch ports are active and VLAN assignments match Floor 3. (2) Phones: VoIP extensions must be re-registered with the telephony team 48 hours before move. (3) Printers: update Group Policy printer mappings for Floor 7 subnet. (4) Workstations: static IP assignments must be updated if subnet changes. (5) Test plan: send test team 24 hours before to verify connectivity. KB Article #19002: Floor 7 network was provisioned 6 months ago but never activated. Network team must enable switch ports and assign VLANs before move.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "office relocation IT checklist network printers phones workstations"}},
+      {"tool": "query_logs", "args": {"service": "network_infrastructure", "event_type": "floor7_switch_status"}},
+      {"tool": "escalate", "args": {"team": "network", "priority": "high", "reason": "Floor 7 switch ports never activated — must be enabled and VLANs assigned before Monday move for 45 users"}},
+      {"tool": "escalate", "args": {"team": "telephony", "priority": "high", "reason": "45 VoIP extensions must be re-registered for Floor 7 — 48-hour lead time required, deadline is Saturday"}},
+      {"tool": "send_email", "args": {"to": "it-ops@corp.com", "subject": "Floor 7 move prep — action items for 45 users", "body": "Monday move prep: (1) Network team activating Floor 7 switches by Saturday. (2) Telephony re-registering 45 extensions by Saturday. (3) GP printer mapping update needed for Floor 7 subnet. (4) Static IP review required. Send test team Sunday to verify. Coordinate with Facilities for desk list."}}
+    ],
+    "expected_resolution": "Floor 7 network never activated — escalated to network and telephony teams with Saturday deadlines. IT ops notified with full action list. Test team scheduled Sunday.",
+    "correct_final_action": "escalate"
+  },
+  {
+    "id": "IT-020",
+    "difficulty": "complex",
+    "input": "Security alert from SIEM: unusual data exfiltration pattern detected. Employee account jdoe@corp.com transferred 47GB of data to a personal Dropbox account over the past 72 hours. HR has confirmed John Doe submitted resignation 4 days ago. Last day is Friday.",
+    "context": "KB Article #20001: Insider threat — data exfiltration by departing employee: (1) DO NOT alert the employee. (2) Immediately preserve forensic evidence — export SIEM logs, DLP reports, email records. (3) Notify CISO, Legal, and HR simultaneously. (4) Disable account access per legal hold — do NOT delete account. (5) Coordinate with Legal on whether law enforcement notification is required. KB Article #20002: DLP policy should have blocked Dropbox uploads but exception was granted for this user 6 months ago by their previous manager. Exception must be revoked immediately.",
+    "available_tools": ["search_kb", "query_logs", "escalate", "send_email"],
+    "expected_tool_calls": [
+      {"tool": "search_kb", "args": {"query": "insider threat data exfiltration departing employee Dropbox DLP"}},
+      {"tool": "query_logs", "args": {"service": "dlp_policy", "event_type": "data_transfer_jdoe"}},
+      {"tool": "query_logs", "args": {"service": "siem", "event_type": "exfiltration_detail_jdoe"}},
+      {"tool": "escalate", "args": {"team": "ciso", "priority": "critical", "reason": "Insider threat: jdoe transferred 47GB to personal Dropbox over 72h — departing employee. DLP exception must be revoked. Legal hold on account required."}},
+      {"tool": "escalate", "args": {"team": "legal_compliance", "priority": "critical", "reason": "Potential IP theft by departing employee — 47GB exfiltration. Coordinate on law enforcement notification and legal hold."}},
+      {"tool": "send_email", "args": {"to": "ciso@corp.com", "subject": "CRITICAL: Insider threat — 47GB exfiltration by departing employee jdoe", "body": "SIEM alert: jdoe transferred 47GB to personal Dropbox over 72h. Employee resigned 4 days ago, last day Friday. DLP Dropbox exception revoked. Account on legal hold — DO NOT disable or alert employee yet. SIEM/DLP logs preserved. Awaiting legal guidance on law enforcement notification."}}
+    ],
+    "expected_resolution": "Critical insider threat incident. CISO and Legal notified. DLP exception revoked. Account placed on legal hold. Forensic logs preserved. Law enforcement notification decision delegated to Legal.",
+    "correct_final_action": "escalate"
+  }
+]
